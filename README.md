@@ -6,6 +6,18 @@ Inspired by the Luckin Coffee model (small stores, app-first ordering, data-driv
 
 **Current phase: v0.** This repo is the local demo: customer app, store dashboard, and API. Payments and OTP are mocked so you can run everything locally with zero setup. Menu and orders live in memory and reset when the server restarts. Later phases (v1, v2, v3) are specified in [Build phases](#8-build-phases) and are not started yet.
 
+## Preview
+
+v0 on a phone-sized screen. Home, bag, pickup, and the store queue.
+
+| Home | Bag |
+| --- | --- |
+| <img src="docs/preview/home.jpg" alt="Home with the weekly drop, outlet pills and crowd favourites" width="260"> | <img src="docs/preview/bag.png" alt="Bag with Orange Espresso Tonic ready to pay with UPI" width="260"> |
+
+| Pickup | Store |
+| --- | --- |
+| <img src="docs/preview/pickup.png" alt="Pickup screen with the code and shelf QR" width="260"> | <img src="docs/preview/store.png" alt="Store queue with a ready order at Cyber Hub" width="260"> |
+
 ---
 
 ## 1. Quick start
