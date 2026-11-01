@@ -1,0 +1,14 @@
+You are working on Sip Society, a Gen Z coffee ordering PWA (Next.js 14 App Router, TypeScript).
+Read README.md first. It is the product, design and engineering spec.
+
+Rules:
+- TypeScript strict. No `any`.
+- Use only the CSS tokens in app/globals.css (--bg, --ink, --k, --g, --p, --y ...). Never hard-code colours.
+- Never trust client prices. All totals are recomputed on the server in lib/data.ts (linePrice).
+- Current build phase is v0. Do not implement v1, v2 or v3 unless asked. Phases are in README section 8.
+- Menu, options, outlets and prices live in lib/data.ts in v0 and move to the database in v1 (see "Build phases").
+- An order may only become `paid` from a verified payment webhook (in production).
+- Order status only moves forward: payment_pending > paid > brewing > ready > picked_up.
+- Keep copy short, cheeky, sentence case. No all-caps labels, no arrow glyphs on buttons.
+- Respect prefers-reduced-motion and iOS safe areas.
+- Add tests for pricing, the order state machine and payment webhooks when you touch them.
