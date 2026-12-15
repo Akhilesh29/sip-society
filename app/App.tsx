@@ -9,7 +9,7 @@ type Cfg = {
   drop: { menuId: number; endsAt: number };
 };
 type Line = { item: MenuItem; size: number; milk: number; sweet: number; shot: boolean };
-type Order = { id: string; status: string; total: number; pickupCode: string };
+type Order = { id: string; status: string; total: number; pickupCode: string; outletId: string; items: { name: string }[] };
 type Me = { phone: string; xp: number; streak: number; level: number; lastOrderDay: string };
 type Sheet = '' | 'custom' | 'bag' | 'login' | 'track' | 'outlet';
 
@@ -20,7 +20,8 @@ const AURAS = [
   ['Chai Council', 'Spanish latte and a long story. You are the group chat.'],
 ];
 const QUIZ = ['3am deadline grind', 'Sunday reset', 'Main character energy', 'Gossip with the squad'];
-const STEPS = ['Order received', 'Brewing your drink', 'Ready for pickup'];
+const STEPS = ['Received', 'Brewing', 'Ready'];
+const CONFETTI = ['var(--g)', 'var(--y)', 'var(--p)', 'var(--k)'];
 const rs = (n: number) => '₹' + n;
 const FILTERS: [string, string, (m: MenuItem) => boolean][] = [
   ['all', 'All', () => true],
@@ -101,9 +102,9 @@ export default function App() {
     return () => clearInterval(i);
   }, [cfg]);
 
-  // Poll the order while the tracker is open.
+  // Poll the live order, even when the tracker is closed, so the ready moment is never missed.
   useEffect(() => {
-    if (sheet !== 'track' || !order || order.status === 'picked_up') return;
+    if (!order || order.status === 'picked_up') return;
     const i = setInterval(async () => {
       const r = await fetch('/api/orders/' + order.id);
       if (!r.ok) return;
@@ -112,7 +113,7 @@ export default function App() {
       setOrder(o);
     }, 1500);
     return () => clearInterval(i);
-  }, [sheet, order, me, loadMe]);
+  }, [order, me, loadMe]);
 
   if (!cfg) return <div id="app"><p>Brewing…</p></div>;
 
@@ -169,11 +170,24 @@ export default function App() {
   const maxed = me ? me.level >= cfg.levels.length - 1 : false;
   const drop = cfg.menu.find((m) => m.id === cfg.drop.menuId)!;
   const stepIdx = order ? (order.status === 'paid' ? 0 : order.status === 'brewing' ? 1 : 2) : 0;
+  const orderOutlet = cfg.outlets.find((o) => o.id === order?.outletId) ?? cfg.outlets[outlet];
+  const share = async () => {
+    const t = `Just grabbed my ${order?.items[0]?.name ?? 'coffee'} at Sip Society ☕ Caffeine, but make it unhinged.`;
+    if (navigator.share) { try { await navigator.share({ text: t, url: location.origin }); } catch { /* share sheet closed */ } }
+    else { await navigator.clipboard?.writeText(`${t} ${location.origin}`); say('Copied. Go flex it.'); }
+  };
   const qr = (order?.pickupCode ?? 'XXXX').split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
 
   return (
     <>
       <div id="app">
+        {order && sheet !== 'track' && (
+          <button className={`live${stepIdx === 2 ? ' rdy' : ''}`} onClick={() => setSheet('track')}>
+            <span className="pulse" aria-hidden="true" />
+            <span>{stepIdx === 2 ? `Ready! Code ${order.pickupCode}` : stepIdx === 1 ? 'Brewing your order' : 'Order received'}</span>
+            <span className="chg">View</span>
+          </button>
+        )}
         {tab === 'home' && (<>
           <div className="top"><div className="logo disp">Sip Society<i>.</i></div><div className="chip">⚡ {xp} XP</div></div>
           <div className="greet">{greeting()}, {lvlName} 👋</div>
@@ -286,14 +300,35 @@ export default function App() {
             </>)}
 
             {sheet === 'track' && order && (<>
-              <h2>{stepIdx < 2 ? 'On it.' : 'Come grab it!'}</h2>
-              <div style={{ color: 'var(--mut)' }}>{cfg.outlets[outlet].name} · Paid {rs(order.total)} · {order.id}</div>
-              <ul className="steps">{STEPS.map((s, j) => <li key={s} className={j <= stepIdx ? 'on' : ''}>{j < stepIdx ? '✓ ' : ''}{s}</li>)}</ul>
-              {stepIdx === 2 && (<>
-                <div className="qr">{Array.from({ length: 81 }, (_, k) => <i key={k} className={((qr >> (k % 24)) + k * 7) % 3 === 0 ? 'f' : ''} />)}</div>
-                <div className="code">{order.pickupCode}</div>
-                <p style={{ textAlign: 'center' }}>Show this at the pickup shelf.</p>
-                <button className="btn big" onClick={() => { setSheet(''); setOrder(null); }}>Done</button>
+              {stepIdx === 2 && <div className="confetti" aria-hidden="true">{Array.from({ length: 30 }, (_, k) => <i key={k} style={{ left: `${(k * 37) % 100}%`, animationDelay: `${(k % 7) * 0.09}s`, background: CONFETTI[k % 4] }} />)}</div>}
+              <h2>{stepIdx === 0 ? 'Got it. On it.' : stepIdx === 1 ? 'Brewing magic…' : 'Come grab it!'}</h2>
+              <div style={{ color: 'var(--mut)' }}>{orderOutlet.name}, {orderOutlet.city} · Paid {rs(order.total)}</div>
+              <div className="ptrack">
+                <div className="pbar"><i style={{ width: `${stepIdx * 50}%` }} /></div>
+                {STEPS.map((st, j) => (
+                  <div key={st} className={`pnode${j <= stepIdx ? ' on' : ''}${j === stepIdx && stepIdx < 2 ? ' now' : ''}`}>
+                    <b>{j < stepIdx || stepIdx === 2 ? '✓' : j + 1}</b><span>{st}</span>
+                  </div>
+                ))}
+              </div>
+              {stepIdx < 2 ? (<>
+                <div className={`brew${stepIdx === 1 ? ' go' : ''}`} aria-hidden="true">
+                  <span className="steam"><i /><i /><i /></span><span className="glass"><span className="liq" /></span>
+                </div>
+                <p className="eta">{stepIdx === 0 ? 'Barista is on it · about 4 min' : 'Almost there · about 2 min'}</p>
+                <p style={{ textAlign: 'center', color: 'var(--mut)', margin: '4px 0 14px' }}>We will ping you here when it is ready. Feel free to wander.</p>
+                <button className="btn big" onClick={() => setSheet('')}>Keep browsing</button>
+              </>) : (<>
+                <div className="pcode">
+                  <small>Your pickup code</small>
+                  <div className="code">{order.pickupCode}</div>
+                  <div className="qr">{Array.from({ length: 81 }, (_, k) => <i key={k} className={((qr >> (k % 24)) + k * 7) % 3 === 0 ? 'f' : ''} />)}</div>
+                  <small>Show this at the pickup shelf</small>
+                </div>
+                <div className="row" style={{ marginTop: 18 }}>
+                  <button className="btn" style={{ flex: 1 }} onClick={share}>Flex it</button>
+                  <button className="btn big" style={{ flex: 2 }} onClick={() => { setSheet(''); setOrder(null); }}>Got it</button>
+                </div>
               </>)}
             </>)}
           </div>
