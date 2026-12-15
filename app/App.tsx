@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 
-type MenuItem = { id: number; name: string; desc: string; price: number; color: string; emoji: string };
+type MenuItem = { id: number; name: string; desc: string; price: number; color: string; emoji: string; temp: 'iced' | 'hot'; kick: number; dairyFree: boolean; tag?: string };
 type Opt = { label: string; delta: number };
 type Cfg = {
   menu: MenuItem[]; sizes: Opt[]; milks: Opt[]; sweets: string[]; shotPrice: number;
@@ -22,6 +22,15 @@ const AURAS = [
 const QUIZ = ['3am deadline grind', 'Sunday reset', 'Main character energy', 'Gossip with the squad'];
 const STEPS = ['Order received', 'Brewing your drink', 'Ready for pickup'];
 const rs = (n: number) => '₹' + n;
+const FILTERS: [string, string, (m: MenuItem) => boolean][] = [
+  ['all', 'All', () => true],
+  ['iced', '🧊 Iced', (m) => m.temp === 'iced'],
+  ['hot', '☕ Hot', (m) => m.temp === 'hot'],
+  ['df', '🌱 Dairy-free', (m) => m.dairyFree],
+  ['strong', '⚡ Strong', (m) => m.kick === 3],
+  ['cheap', 'Under ₹350', (m) => m.price < 350],
+];
+const SIZE_SCALE = [0.82, 1, 1.16];
 const TABS = [['home', '🏠', 'Home'], ['menu', '☕', 'Menu'], ['you', '😎', 'You']] as const;
 const greeting = () => {
   const h = new Date().getHours();
@@ -57,6 +66,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ phone: '', otp: '' });
   const [wob, setWob] = useState(false);
+  const [filter, setFilter] = useState('all');
 
   const say = (t: string) => { setToast(t); setTimeout(() => setToast(''), 2200); };
   const price = (l: Line) => l.item.price + cfg!.sizes[l.size].delta + cfg!.milks[l.milk].delta + (l.shot ? cfg!.shotPrice : 0);
@@ -146,10 +156,13 @@ export default function App() {
 
   const card = (m: MenuItem) => (
     <button key={m.id} className={`card c-${m.color}`} onClick={() => addDrink(m.id)}>
+      {m.tag && <span className="tag">{m.tag}</span>}
       <div><div className="em">{m.emoji}</div><h3>{m.name}</h3><small>{m.desc}</small></div>
+      <div className="meta"><span className="veg" title="Vegetarian" aria-label="Vegetarian" /><span>{m.temp === 'iced' ? 'Iced' : 'Hot'}</span><span aria-label={`Caffeine ${m.kick} of 3`}>{'⚡'.repeat(m.kick)}</span></div>
       <div className="pr"><span>{rs(m.price)}</span><span className="plus">+</span></div>
     </button>
   );
+  const shown = cfg.menu.filter(FILTERS.find((f) => f[0] === filter)![2]);
 
   const lvlName = me ? cfg.levels[me.level] : cfg.levels[0];
   const xp = me?.xp ?? 0;
@@ -181,7 +194,8 @@ export default function App() {
 
         {tab === 'menu' && (<>
           <div className="top"><div className="logo disp">menu</div><div className="chip">pickup in ~4 min</div></div>
-          <div className="grid">{cfg.menu.map(card)}</div>
+          <div className="pills filt">{FILTERS.map(([k, lb]) => <button key={k} className={`pill${filter === k ? ' on' : ''}`} onClick={() => setFilter(k)}>{lb}</button>)}</div>
+          {shown.length ? <div className="grid">{shown.map(card)}</div> : <p style={{ color: 'var(--mut)' }}>Nothing here yet. Try another filter.</p>}
         </>)}
 
         {tab === 'you' && (<>
@@ -219,12 +233,20 @@ export default function App() {
           <div className="sheet">
             {sheet === 'custom' && cur && (<>
               <button className="x" aria-label="Close" onClick={() => setSheet('')}>✕</button>
-              <h2>{cur.item.emoji} {cur.item.name}</h2><div style={{ color: 'var(--mut)' }}>{cur.item.desc}</div>
-              <div className="lbl">Size</div><div className="row">{cfg.sizes.map((s, i) => <button key={s.label} className={`pill${cur.size === i ? ' on' : ''}`} onClick={() => setCur({ ...cur, size: i })}>{s.label}{s.delta ? ` +${rs(s.delta)}` : ''}</button>)}</div>
-              <div className="lbl">Milk</div><div className="row">{cfg.milks.map((s, i) => <button key={s.label} className={`pill${cur.milk === i ? ' on' : ''}`} onClick={() => setCur({ ...cur, milk: i })}>{s.label}{s.delta ? ` +${rs(s.delta)}` : ''}</button>)}</div>
-              <div className="lbl">Sweetness</div><div className="row">{cfg.sweets.map((s, i) => <button key={s} className={`pill${cur.sweet === i ? ' on' : ''}`} onClick={() => setCur({ ...cur, sweet: i })}>{s}</button>)}</div>
-              <div className="lbl">Extra</div><div className="row"><button className={`pill${cur.shot ? ' on' : ''}`} onClick={() => setCur({ ...cur, shot: !cur.shot })}>Extra shot +{rs(cfg.shotPrice)}</button></div>
-              <button className="btn big" style={{ marginTop: 20 }} onClick={() => { setCart([...cart, cur]); setSheet(''); say('Added. Good taste.'); }}>Add to bag · {rs(price(cur))}</button>
+              <div className="chead">
+                <div className={`mcup c-${cur.item.color}`} style={{ transform: `scale(${SIZE_SCALE[cur.size]})` }} aria-hidden="true">
+                  <span className="l" /><span className="b">{cur.item.emoji}</span>
+                </div>
+                <div><h2>{cur.item.name}</h2><div style={{ color: 'var(--mut)' }}>{cur.item.desc}</div>
+                  <div className="meta on-bg"><span className="veg" aria-label="Vegetarian" /><span>{cur.item.temp === 'iced' ? 'Iced' : 'Hot'}</span><span>{'⚡'.repeat(cur.item.kick)}</span></div></div>
+              </div>
+              <div className="lbl">Size</div><div className="seg">{cfg.sizes.map((s, i) => <button key={s.label} className={cur.size === i ? 'on' : ''} onClick={() => setCur({ ...cur, size: i })}>{s.label}<small>{s.delta ? `+${rs(s.delta)}` : 'Base'}</small></button>)}</div>
+              <div className="lbl">Milk</div><div className="seg">{cfg.milks.map((s, i) => <button key={s.label} className={cur.milk === i ? 'on' : ''} onClick={() => setCur({ ...cur, milk: i })}>{s.label}<small>{s.delta ? `+${rs(s.delta)}` : 'Base'}</small></button>)}</div>
+              <div className="lbl">Sweetness</div><div className="seg">{cfg.sweets.map((s, i) => <button key={s} className={cur.sweet === i ? 'on' : ''} onClick={() => setCur({ ...cur, sweet: i })}>{['🙅', '🤏', '🍯'][i]} {s}</button>)}</div>
+              <div className="lbl">Extra</div><div className="row"><button className={`pill${cur.shot ? ' on' : ''}`} onClick={() => setCur({ ...cur, shot: !cur.shot })}>⚡ Extra shot +{rs(cfg.shotPrice)}</button></div>
+              <div className="sticky">
+                <button className="btn big" onClick={() => { setCart([...cart, cur]); setSheet(''); say('Added. Good taste.'); }}>Add to bag · {rs(price(cur))} <span className="xpb">+{Math.round(price(cur) / 10)} XP</span></button>
+              </div>
             </>)}
 
             {sheet === 'outlet' && (<>

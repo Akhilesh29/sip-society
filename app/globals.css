@@ -1,5 +1,5 @@
 /* Sip Society design tokens. See README, "Design system". */
-:root{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--bg:#22093F;--bg2:#331258;--ink:#FFF3D6;--mut:#C9B6E8;--k:#FF7A1A;--g:#FF4FA3;--p:#A8F0B5;--y:#FFD23F;--line:#FFF3D6;--sh:#0B0216;--dk:#22093F;
+:root{--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--bg:#22093F;--bg2:#331258;--ink:#FFF3D6;--mut:#C9B6E8;--k:#FF7A1A;--g:#FF4FA3;--p:#A8F0B5;--y:#FFD23F;--line:#FFF3D6;--sh:#0B0216;--dk:#22093F;--veg:#0F8A3C;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:light){:root{--bg:#FFF3D6;--bg2:#FFE3A6;--ink:#22093F;--mut:#6B4F8F;--line:#22093F;--sh:#22093F}}
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
@@ -86,4 +86,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 .toast.show{transform:translate(-50%,0)}
 .qcard{background:var(--p);margin-bottom:14px}.qcard h3{font-size:22px}
 .btn:focus-visible,.pill:focus-visible,.card:focus-visible,.tabs button:focus-visible,.in:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+/* Menu filters, card tags, customizer */
+.filt{margin-bottom:12px}
+.tag{position:absolute;top:-10px;right:10px;background:var(--dk);color:var(--ink);border:2px solid var(--line);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:800;transform:rotate(4deg)}
+.meta{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-top:8px}
+.meta.on-bg{font-size:13px;color:var(--mut)}
+.veg{width:14px;height:14px;border:2px solid var(--veg);border-radius:3px;display:inline-grid;place-items:center;background:var(--ink);flex:none}
+.veg::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--veg)}
+.chead{display:flex;gap:16px;align-items:center;margin:4px 0 6px;clear:both}
+.mcup{position:relative;width:78px;height:104px;flex:none;transition:transform .25s}
+.mcup .b{position:absolute;bottom:0;left:6px;right:6px;height:84px;background:var(--c);border:2.5px solid var(--line);clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);border-radius:6px 6px 16px 16px;display:grid;place-items:center;font-size:30px}
+.mcup .l{position:absolute;top:8px;left:0;right:0;height:12px;background:var(--ink);border:2.5px solid var(--line);border-radius:5px}
+.seg{display:flex;border:2.5px solid var(--line);border-radius:14px;overflow:hidden}
+.seg button{flex:1;border:none;background:none;padding:10px 4px;font-weight:600;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.seg button+button{border-left:2.5px solid var(--line)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.seg small{font-size:12px;opacity:.75;font-weight:600}
+.sticky{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom,0px));background:var(--bg);padding:14px 0 calc(22px + env(safe-area-inset-bottom,0px));margin-top:12px}
+.xpb{display:inline-block;margin-left:6px;background:var(--y);border:2px solid var(--dk);border-radius:99px;padding:0 8px;font-size:13px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -2,15 +2,19 @@
 // In production this moves to the database (see README, "Production roadmap").
 
 export type Opts = { size: number; milk: number; sweet: number; shot: boolean };
-export type MenuItem = { id: number; name: string; desc: string; price: number; color: 'kesar' | 'yellow' | 'pista' | 'pink'; emoji: string };
+export type MenuItem = {
+  id: number; name: string; desc: string; price: number; color: 'kesar' | 'yellow' | 'pista' | 'pink'; emoji: string;
+  /** Served iced or hot, kick is caffeine strength from 1 to 3, tag is the sticker on the card. */
+  temp: 'iced' | 'hot'; kick: 1 | 2 | 3; dairyFree: boolean; tag?: 'New' | 'Bestseller' | 'Strong';
+};
 
 export const MENU: MenuItem[] = [
-  { id: 1, name: 'Orange Espresso Tonic', desc: 'Double shot over sparkling tonic and fresh orange', price: 289, color: 'kesar', emoji: '🍊' },
-  { id: 2, name: 'Pistachio Kesar Cloud Latte', desc: 'Saffron espresso, pistachio cream, salted cloud foam', price: 399, color: 'yellow', emoji: '🌿' },
-  { id: 3, name: 'Coconut Cloud Latte', desc: 'Coconut milk, single-origin espresso, toasted coconut', price: 349, color: 'pista', emoji: '🥥' },
-  { id: 4, name: 'Dirty Matcha', desc: 'Ceremonial matcha, oat milk, one shot of espresso', price: 389, color: 'pink', emoji: '🍵' },
-  { id: 5, name: 'Spanish Latte', desc: 'Condensed milk, double ristretto, velvet texture', price: 329, color: 'kesar', emoji: '🥛' },
-  { id: 6, name: 'Nitro Cold Brew', desc: 'Chikmagalur single-origin, 18-hour steep, nitro pour', price: 319, color: 'pink', emoji: '🧊' },
+  { id: 1, name: 'Orange Espresso Tonic', desc: 'Double shot over sparkling tonic and fresh orange', price: 289, color: 'kesar', emoji: '🍊', temp: 'iced', kick: 3, dairyFree: true, tag: 'Bestseller' },
+  { id: 2, name: 'Pistachio Kesar Cloud Latte', desc: 'Saffron espresso, pistachio cream, salted cloud foam', price: 399, color: 'yellow', emoji: '🌿', temp: 'hot', kick: 2, dairyFree: false, tag: 'New' },
+  { id: 3, name: 'Coconut Cloud Latte', desc: 'Coconut milk, single-origin espresso, toasted coconut', price: 349, color: 'pista', emoji: '🥥', temp: 'iced', kick: 2, dairyFree: true },
+  { id: 4, name: 'Dirty Matcha', desc: 'Ceremonial matcha, oat milk, one shot of espresso', price: 389, color: 'pink', emoji: '🍵', temp: 'iced', kick: 2, dairyFree: true },
+  { id: 5, name: 'Spanish Latte', desc: 'Condensed milk, double ristretto, velvet texture', price: 329, color: 'kesar', emoji: '🥛', temp: 'hot', kick: 3, dairyFree: false, tag: 'Bestseller' },
+  { id: 6, name: 'Nitro Cold Brew', desc: 'Chikmagalur single-origin, 18-hour steep, nitro pour', price: 319, color: 'pink', emoji: '🧊', temp: 'iced', kick: 3, dairyFree: true, tag: 'Strong' },
 ];
 
 export const SIZES = [
