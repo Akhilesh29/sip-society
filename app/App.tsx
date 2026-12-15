@@ -5,13 +5,13 @@ type MenuItem = { id: number; name: string; desc: string; price: number; color: 
 type Opt = { label: string; delta: number };
 type Cfg = {
   menu: MenuItem[]; sizes: Opt[]; milks: Opt[]; sweets: string[]; shotPrice: number;
-  outlets: { id: string; name: string; city: string }[]; levels: string[]; xpPerLevel: number;
+  outlets: { id: string; name: string; city: string; vibe: string }[]; levels: string[]; xpPerLevel: number;
   drop: { menuId: number; endsAt: number };
 };
 type Line = { item: MenuItem; size: number; milk: number; sweet: number; shot: boolean };
 type Order = { id: string; status: string; total: number; pickupCode: string };
-type Me = { phone: string; xp: number; streak: number; level: number };
-type Sheet = '' | 'custom' | 'bag' | 'login' | 'track';
+type Me = { phone: string; xp: number; streak: number; level: number; lastOrderDay: string };
+type Sheet = '' | 'custom' | 'bag' | 'login' | 'track' | 'outlet';
 
 const AURAS = [
   ['Deadline Demon', 'Double shot, no mercy. You run on spite and cold brew.'],
@@ -22,6 +22,24 @@ const AURAS = [
 const QUIZ = ['3am deadline grind', 'Sunday reset', 'Main character energy', 'Gossip with the squad'];
 const STEPS = ['Order received', 'Brewing your drink', 'Ready for pickup'];
 const rs = (n: number) => '₹' + n;
+const TABS = [['home', '🏠', 'Home'], ['menu', '☕', 'Menu'], ['you', '😎', 'You']] as const;
+const greeting = () => {
+  const h = new Date().getHours();
+  return h < 5 ? 'Up late?' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Night owl mode';
+};
+const dayKey = (d: Date) => d.toISOString().slice(0, 10);
+/** Monday to Sunday of this week, each flagged if it falls inside the current streak. */
+function streakWeek(streak: number, last: string) {
+  const now = new Date();
+  const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  const hit = new Set<string>();
+  if (last) for (let i = 0; i < streak; i++) { const d = new Date(last + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - i); hit.add(dayKey(d)); }
+  return ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => {
+    const d = new Date(mon); d.setDate(mon.getDate() + i);
+    const k = dayKey(d);
+    return { l, on: hit.has(k), today: k === dayKey(now) };
+  });
+}
 
 export default function App() {
   const [cfg, setCfg] = useState<Cfg | null>(null);
@@ -53,7 +71,13 @@ export default function App() {
     fetch('/api/menu').then((r) => r.json()).then(setCfg);
     const p = localStorage.getItem('sip_phone');
     if (p) loadMe(p);
+    const o = Number(localStorage.getItem('sip_outlet'));
+    if (o > 0) setOutlet(o);
+    try { const b = JSON.parse(localStorage.getItem('sip_bag') ?? '[]'); if (Array.isArray(b)) setCart(b); } catch { /* ignore a bad saved bag */ }
   }, [loadMe]);
+
+  useEffect(() => { localStorage.setItem('sip_bag', JSON.stringify(cart)); }, [cart]);
+  useEffect(() => { localStorage.setItem('sip_outlet', String(outlet)); }, [outlet]);
 
   useEffect(() => {
     if (!cfg) return;
@@ -139,6 +163,10 @@ export default function App() {
       <div id="app">
         {tab === 'home' && (<>
           <div className="top"><div className="logo disp">Sip Society<i>.</i></div><div className="chip">⚡ {xp} XP</div></div>
+          <div className="greet">{greeting()}, {lvlName} 👋</div>
+          <button className="where" onClick={() => setSheet('outlet')} aria-label="Change pickup outlet">
+            <span>📍</span><span><b>{cfg.outlets[outlet].name}</b>, {cfg.outlets[outlet].city}</span><span className="chg">Change</span>
+          </button>
           <div className="hero">
             <h1>Caffeine,<br /><span className="band">but make it</span><br />unhinged.</h1>
             <button className={`cup${wob ? ' w' : ''}`} aria-label="Wobble the cup" onClick={() => { setWob(false); setTimeout(() => setWob(true), 10); }}>
@@ -147,8 +175,6 @@ export default function App() {
           </div>
           <div className="mq"><div>{'cold brew szn ✦ no queue ✦ pay with UPI ✦ pickup in 4 min ✦ new drop every Friday ✦ '.repeat(2)}</div></div>
           <div className="card drop"><h2>{drop.name}</h2><p>Limited drop. Gone when the clock hits zero.</p><div className="tm">{left}</div><button className="btn" onClick={() => addDrink(drop.id)}>Grab the drop</button></div>
-          <h2 className="sec">Pick your spot</h2>
-          <div className="pills">{cfg.outlets.map((o, i) => <button key={o.id} className={`pill${i === outlet ? ' on' : ''}`} onClick={() => setOutlet(i)}>{o.name}, {o.city}</button>)}</div>
           <h2 className="sec">Crowd favourites</h2>
           <div className="grid">{cfg.menu.slice(0, 4).map(card)}</div>
         </>)}
@@ -167,7 +193,7 @@ export default function App() {
           </div>
           {!me && <p style={{ color: 'var(--mut)' }}>Log in at checkout to start earning XP.</p>}
           <h2 className="sec">This week</h2>
-          <div className="dots">{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <b key={i} className={i < (me?.streak ?? 0) ? 'on' : ''}>{d}</b>)}</div>
+          <div className="dots">{streakWeek(me?.streak ?? 0, me?.lastOrderDay ?? '').map((d, i) => <b key={i} className={`${d.on ? 'on' : ''}${d.today ? ' today' : ''}`}>{d.on ? '🔥' : d.l}</b>)}</div>
           <p style={{ color: 'var(--mut)' }}>Order daily to keep the streak. Day 7 unlocks a free drink.</p>
           <h2 className="sec">Squad</h2>
           <div className="card" style={{ background: 'var(--p)' }}><b>Invite 3 friends, get a free cold brew each.</b><br />
@@ -183,10 +209,10 @@ export default function App() {
 
       {cart.length > 0 && !sheet && (
         <div className="cartbar" role="button" tabIndex={0} onClick={() => setSheet('bag')} onKeyDown={(e) => e.key === 'Enter' && setSheet('bag')}>
-          <span>{cart.length} in bag</span><span>View bag · {rs(total)}</span>
+          <span className="cnt"><i>{cart.length}</i> in bag</span><span>View bag · {rs(total)}</span>
         </div>
       )}
-      <nav className="tabs"><div>{(['home', 'menu', 'you'] as const).map((t) => <button key={t} className={tab === t ? 'on' : ''} onClick={() => { setTab(t); window.scrollTo(0, 0); }}>{t[0].toUpperCase() + t.slice(1)}</button>)}</div></nav>
+      <nav className="tabs"><div>{TABS.map(([t, ic, lb]) => <button key={t} className={tab === t ? 'on' : ''} onClick={() => { setTab(t); window.scrollTo(0, 0); }}><span className="ic" aria-hidden="true">{ic}</span>{lb}</button>)}</div></nav>
 
       {sheet && (
         <div className="ov" onClick={(e) => e.target === e.currentTarget && sheet !== 'track' && (setSheet(''), setErr(''))}>
@@ -201,9 +227,19 @@ export default function App() {
               <button className="btn big" style={{ marginTop: 20 }} onClick={() => { setCart([...cart, cur]); setSheet(''); say('Added. Good taste.'); }}>Add to bag · {rs(price(cur))}</button>
             </>)}
 
+            {sheet === 'outlet' && (<>
+              <button className="x" aria-label="Close" onClick={() => setSheet('')}>✕</button>
+              <h2>Pick your spot</h2><div style={{ color: 'var(--mut)' }}>Order now, grab it off the shelf. No queue.</div>
+              <div className="olist">{cfg.outlets.map((o, i) => (
+                <button key={o.id} className={`orow${i === outlet ? ' on' : ''}`} onClick={() => { setOutlet(i); setSheet(''); say(`Pickup set to ${o.name}`); }}>
+                  <span><b>{o.name}</b><small>{o.city} · {o.vibe}</small></span><span className="tick">{i === outlet ? '✓' : ''}</span>
+                </button>
+              ))}</div>
+            </>)}
+
             {sheet === 'bag' && (<>
               <button className="x" aria-label="Close" onClick={() => { setSheet(''); setErr(''); }}>✕</button>
-              <h2>Your bag</h2><div style={{ color: 'var(--mut)' }}>Pickup from {cfg.outlets[outlet].name}, {cfg.outlets[outlet].city}</div>
+              <h2>Your bag</h2><div style={{ color: 'var(--mut)' }}>Pickup from {cfg.outlets[outlet].name}, {cfg.outlets[outlet].city} · <button className="rm" onClick={() => setSheet('outlet')}>Change</button></div>
               {cart.length === 0 && <p>Your bag is empty. Pick a drink from the menu.</p>}
               {cart.map((l, i) => (
                 <div className="line" key={i}>

@@ -27,10 +27,10 @@ export const SWEETS = ['0%', '50%', '100%'];
 export const SHOT_PRICE = 40;
 
 export const OUTLETS = [
-  { id: 'cyber-hub', name: 'Cyber Hub', city: 'Gurugram' },
-  { id: 'golf-course-road', name: 'Golf Course Road', city: 'Gurugram' },
-  { id: 'connaught-place', name: 'Connaught Place', city: 'Delhi' },
-  { id: 'hauz-khas', name: 'Hauz Khas', city: 'Delhi' },
+  { id: 'cyber-hub', name: 'Cyber Hub', city: 'Gurugram', vibe: 'Office crowd, fast lane' },
+  { id: 'golf-course-road', name: 'Golf Course Road', city: 'Gurugram', vibe: 'Brunch strip energy' },
+  { id: 'connaught-place', name: 'Connaught Place', city: 'Delhi', vibe: 'Inner circle, outer chaos' },
+  { id: 'hauz-khas', name: 'Hauz Khas', city: 'Delhi', vibe: 'Village vibes, lake views' },
 ];
 
 export const LEVELS = ['Decaf NPC', 'Sip Apprentice', 'Latte Menace', 'Espresso Menace', 'Caffeine Deity'];
