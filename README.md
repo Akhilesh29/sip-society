@@ -192,8 +192,8 @@ Accents (both themes): `--k` kesar orange #FF7A1A, `--g` gulabi pink #FF4FA3, `-
 
 ### Type
 
-- Display: **Bricolage Grotesque** 800, letter-spacing -0.02em (logo, headlines, prices, countdown, level names).
-- Body and UI: **Instrument Sans** 400 and 600.
+- One family everywhere: **SF** through the system stack in `--font` (`-apple-system`, `SF Pro Text`, `SF Pro Display`, then `system-ui`, Segoe UI, Roboto). Apple devices render real SF; others fall back to their system font. SF is not embedded as a web font because Apple's licence does not allow it.
+- Display: 800, letter-spacing -0.03em (logo, headlines, prices, countdown, level names). Body and UI: 400 and 600.
 - Scale: hero `clamp(46px, 15vw, 68px)` line-height 0.92; section titles 26px; card titles 18px; body 16px; small 13 to 14px.
 - Sentence case everywhere. No all-caps labels, no arrow glyphs on buttons.
 
