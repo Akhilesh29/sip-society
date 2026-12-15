@@ -51,6 +51,10 @@ function streakWeek(streak: number, last: string) {
   });
 }
 
+const Kick = ({ n }: { n: number }) => (
+  <span className="kick" aria-label={`Caffeine ${n} of 3`}>{[1, 2, 3].map((k) => <i key={k} className={k <= n ? 'on' : ''} />)}</span>
+);
+
 export default function App() {
   const [cfg, setCfg] = useState<Cfg | null>(null);
   const [tab, setTab] = useState<'home' | 'menu' | 'you'>('home');
@@ -159,7 +163,7 @@ export default function App() {
     <button key={m.id} className={`card c-${m.color}`} onClick={() => addDrink(m.id)}>
       {m.tag && <span className="tag">{m.tag}</span>}
       <div><div className="em">{m.emoji}</div><h3>{m.name}</h3><small>{m.desc}</small></div>
-      <div className="meta"><span className="veg" title="Vegetarian" aria-label="Vegetarian" /><span>{m.temp === 'iced' ? 'Iced' : 'Hot'}</span><span aria-label={`Caffeine ${m.kick} of 3`}>{'⚡'.repeat(m.kick)}</span></div>
+      <div className="meta"><span className="veg" title="Vegetarian" aria-label="Vegetarian" /><span>{m.temp === 'iced' ? 'Iced' : 'Hot'}</span><Kick n={m.kick} /></div>
       <div className="pr"><span>{rs(m.price)}</span><span className="plus">+</span></div>
     </button>
   );
@@ -252,7 +256,7 @@ export default function App() {
                   <span className="l" /><span className="b">{cur.item.emoji}</span>
                 </div>
                 <div><h2>{cur.item.name}</h2><div style={{ color: 'var(--mut)' }}>{cur.item.desc}</div>
-                  <div className="meta on-bg"><span className="veg" aria-label="Vegetarian" /><span>{cur.item.temp === 'iced' ? 'Iced' : 'Hot'}</span><span>{'⚡'.repeat(cur.item.kick)}</span></div></div>
+                  <div className="meta on-bg"><span className="veg" aria-label="Vegetarian" /><span>{cur.item.temp === 'iced' ? 'Iced' : 'Hot'}</span><Kick n={cur.item.kick} /></div></div>
               </div>
               <div className="lbl">Size</div><div className="seg">{cfg.sizes.map((s, i) => <button key={s.label} className={cur.size === i ? 'on' : ''} onClick={() => setCur({ ...cur, size: i })}>{s.label}<small>{s.delta ? `+${rs(s.delta)}` : 'Base'}</small></button>)}</div>
               <div className="lbl">Milk</div><div className="seg">{cfg.milks.map((s, i) => <button key={s.label} className={cur.milk === i ? 'on' : ''} onClick={() => setCur({ ...cur, milk: i })}>{s.label}<small>{s.delta ? `+${rs(s.delta)}` : 'Base'}</small></button>)}</div>
